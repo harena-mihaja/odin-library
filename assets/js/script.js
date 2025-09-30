@@ -1,5 +1,6 @@
 const container = document.getElementById("container");
 const myLibrary = [];
+const form = document.getElementById("form-add-book");
 
 function Book(title, author, pages, read) {
   if (!new.target) {
@@ -58,3 +59,13 @@ function updateDisplay() {
   clearDisplay();
   displayBooks();
 }
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = document.getElementById("title").value;
+  const author = document.getElementById("author").value;
+  const pages = document.getElementById("pages").value;
+  const read = document.getElementById("read").checked;
+  addBookToLibrary(title, author, pages, read);
+  form.reset();
+});
