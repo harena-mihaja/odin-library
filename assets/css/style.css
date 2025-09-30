@@ -57,7 +57,7 @@ body {
 }
 
 .delete-btn svg {
-  width: 20px;
+  width: 15px;
   aspect-ratio: 1;
 }
 
@@ -66,6 +66,9 @@ body {
 }
 .card p {
   color: gray;
+}
+.card input[type="checkbox"] {
+ margin-top: .4rem; 
 }
 
 .sidebar {
@@ -115,7 +118,7 @@ input[type="checkbox"] {
   position: relative;
   cursor: pointer;
   outline: none;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 
 input[type="checkbox"]:checked {
@@ -131,7 +134,7 @@ input[type="checkbox"]::before {
   background: white;
   top: 2px;
   left: 2px;
-  transition: all 0.3s ease;
+  transition: left 0.3s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 

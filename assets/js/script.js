@@ -78,6 +78,23 @@ function createDeleteButton(bookId) {
   return deleteBtn;
 }
 
+function createToggleReadCheckbox(bookId, isRead) {
+  const toggleBtn = document.createElement("input");
+  toggleBtn.type = "checkbox";
+  toggleBtn.className = "read-toggle";
+  toggleBtn.dataset.id = bookId;
+  toggleBtn.checked = isRead;
+  toggleBtn.setAttribute("aria-label", "Toggle read status");
+  toggleBtn.addEventListener("change", () => toggleReadStatus(bookId));
+  return toggleBtn;
+}
+
+function toggleReadStatus(id) {
+  const book = myLibrary.find((book) => book.id === id);
+  book.read = !book.read;
+  updateDisplay();
+}
+
 /**
  * Create a card element for a single book
  * @param {Book} book - The book object to create a card for
@@ -90,30 +107,32 @@ function createBookCard(book) {
 
   // Header section with title, author, and delete button
   const headerDiv = document.createElement("div");
-  
+
   const title = document.createElement("h3");
   title.textContent = book.title;
-  
+
   const deleteBtn = createDeleteButton(book.id);
-  
+
   const author = document.createElement("h4");
   author.textContent = book.author;
-  
+
   headerDiv.appendChild(title);
   headerDiv.appendChild(deleteBtn);
   headerDiv.appendChild(author);
 
   // Footer section with pages and read status
   const footerDiv = document.createElement("div");
-  
+
   const pagesText = document.createElement("p");
   pagesText.textContent = `${book.pages} pages`;
-  
+
   const readStatus = document.createElement("p");
   readStatus.textContent = `Status: ${book.getReadStatus()}`;
-  
+  const toggleBtn = createToggleReadCheckbox(book.id, book.read);
+
   footerDiv.appendChild(pagesText);
   footerDiv.appendChild(readStatus);
+  footerDiv.appendChild(toggleBtn);
 
   // Assemble the card
   card.appendChild(headerDiv);
@@ -128,12 +147,12 @@ function createBookCard(book) {
  */
 function displayBooks() {
   const fragment = document.createDocumentFragment();
-  
+
   myLibrary.forEach((book) => {
     const card = createBookCard(book);
     fragment.appendChild(card);
   });
-  
+
   container.appendChild(fragment);
 }
 
@@ -159,20 +178,20 @@ function updateDisplay() {
  */
 function handleFormSubmit(e) {
   e.preventDefault();
-  
+
   // Get form values
   const formData = new FormData(form);
   const title = formData.get("title").trim();
   const author = formData.get("author").trim();
   const pages = parseInt(formData.get("pages"), 10);
   const read = formData.get("read") === "on";
-  
+
   // Validate input (basic validation)
   if (!title || !author || !pages || pages < 1) {
     console.error("Invalid form data");
     return;
   }
-  
+
   // Add book and reset form
   addBookToLibrary(title, author, pages, read);
   form.reset();
