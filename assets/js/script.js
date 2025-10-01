@@ -73,11 +73,17 @@ function createDeleteButton(bookId) {
   deleteBtn.className = "delete-btn";
   deleteBtn.dataset.id = bookId;
   deleteBtn.setAttribute("aria-label", "Delete book");
-  deleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>trash-can-outline</title><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z" /></svg>`;
+  deleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Delete</title><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z" /></svg>`;
   deleteBtn.addEventListener("click", () => deleteBook(bookId));
   return deleteBtn;
 }
 
+/**
+ * Create a toggle checkbox for read status
+ * @param {string} bookId - The ID of the book
+ * @param {boolean} isRead - Current read status
+ * @returns {HTMLInputElement} The checkbox element
+ */
 function createToggleReadCheckbox(bookId, isRead) {
   const toggleBtn = document.createElement("input");
   toggleBtn.type = "checkbox";
@@ -89,10 +95,16 @@ function createToggleReadCheckbox(bookId, isRead) {
   return toggleBtn;
 }
 
+/**
+ * Toggle the read status of a book
+ * @param {string} id - The ID of the book to toggle
+ */
 function toggleReadStatus(id) {
   const book = myLibrary.find((book) => book.id === id);
-  book.read = !book.read;
-  updateDisplay();
+  if (book) {
+    book.read = !book.read;
+    updateDisplay();
+  }
 }
 
 /**
@@ -110,11 +122,13 @@ function createBookCard(book) {
 
   const title = document.createElement("h3");
   title.textContent = book.title;
+  title.setAttribute("title", book.title); // Tooltip for long titles
 
   const deleteBtn = createDeleteButton(book.id);
 
   const author = document.createElement("h4");
-  author.textContent = book.author;
+  author.textContent = `by ${book.author}`;
+  author.setAttribute("title", book.author); // Tooltip for long names
 
   headerDiv.appendChild(title);
   headerDiv.appendChild(deleteBtn);
@@ -124,15 +138,22 @@ function createBookCard(book) {
   const footerDiv = document.createElement("div");
 
   const pagesText = document.createElement("p");
-  pagesText.textContent = `${book.pages} pages`;
+  pagesText.textContent = `📖 ${book.pages} pages`;
+
+  const readStatusContainer = document.createElement("div");
+  readStatusContainer.style.display = "flex";
 
   const readStatus = document.createElement("p");
-  readStatus.textContent = `Status: ${book.getReadStatus()}`;
+  readStatus.textContent = book.read ? "✓ Read" : "○ Not read";
+  readStatus.style.margin = "0";
+
   const toggleBtn = createToggleReadCheckbox(book.id, book.read);
 
+  readStatusContainer.appendChild(readStatus);
+  readStatusContainer.appendChild(toggleBtn);
+
   footerDiv.appendChild(pagesText);
-  footerDiv.appendChild(readStatus);
-  footerDiv.appendChild(toggleBtn);
+  footerDiv.appendChild(readStatusContainer);
 
   // Assemble the card
   card.appendChild(headerDiv);
@@ -146,6 +167,18 @@ function createBookCard(book) {
  * Uses DocumentFragment for better performance
  */
 function displayBooks() {
+  // Show empty state if no books
+  if (myLibrary.length === 0) {
+    const emptyState = document.createElement("div");
+    emptyState.className = "empty-state";
+    emptyState.innerHTML = `
+      <h2>📚 No books yet!</h2>
+      <p>Add your first book using the form on the left.</p>
+    `;
+    container.appendChild(emptyState);
+    return;
+  }
+
   const fragment = document.createDocumentFragment();
 
   myLibrary.forEach((book) => {
@@ -186,15 +219,28 @@ function handleFormSubmit(e) {
   const pages = parseInt(formData.get("pages"), 10);
   const read = formData.get("read") === "on";
 
-  // Validate input (basic validation)
+  // Validate input
   if (!title || !author || !pages || pages < 1) {
-    console.error("Invalid form data");
+    alert("Please fill in all fields correctly. Pages must be at least 1.");
     return;
   }
 
   // Add book and reset form
   addBookToLibrary(title, author, pages, read);
   form.reset();
+  
+  // Visual feedback
+  const submitBtn = form.querySelector("#submit-btn");
+  const originalText = submitBtn.textContent;
+  submitBtn.textContent = "✓ Added!";
+  submitBtn.style.backgroundColor = "salmon";
+  submitBtn.style.color = "white";
+  
+  setTimeout(() => {
+    submitBtn.textContent = originalText;
+    submitBtn.style.backgroundColor = "";
+    submitBtn.style.color = "";
+  }, 1000);
 }
 
 // Initialize event listeners
